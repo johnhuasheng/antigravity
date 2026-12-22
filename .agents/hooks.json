@@ -1,0 +1,16 @@
+{
+  "workspace-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/safety_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

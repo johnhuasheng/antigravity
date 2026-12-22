@@ -1,0 +1,3 @@
+{
+  "install": "git config core.hooksPath .githooks && chmod +x .githooks/* .agents/hooks/*.py .agents/skills/workspace-tidy/scripts/*.sh"
+}

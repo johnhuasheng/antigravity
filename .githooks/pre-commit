@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# =============================================================================
+# Git pre-commit 钩子：防止根目录乱放文件、大文件 (>5MB) 与明文密钥误提交
+# =============================================================================
+set -euo pipefail
+
+ALLOWED_ROOT_FILES="^(README\.md|AGENTS\.md|Makefile|\.gitignore|\.gitattributes|\.editorconfig)$"
+MAX_BYTES=5242880 # 5 MB
+
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACM)"
+[[ -z "$STAGED_FILES" ]] && exit 0
+
+HAS_ERROR=0
+
+while IFS= read -r file; do
+  [[ -z "$file" ]] && continue
+
+  # 1. 根目录白名单检查
+  if [[ "$file" != */* ]] && ! [[ "$file" =~ $ALLOWED_ROOT_FILES ]]; then
+    echo "[pre-commit 拦截] 禁止在仓库根目录提交未归类文件: $file"
+    echo "  -> 请将其归入 projects/、scripts/、docs/、data/、templates/ 或 playground/。"
+    HAS_ERROR=1
+  fi
+
+  # 2. 敏感文件名检查
+  base="$(basename "$file")"
+  if [[ "$base" =~ ^\.env($|\.) ]] && [[ "$base" != ".env.example" ]] && [[ "$file" != "templates/env.example" ]]; then
+    echo "[pre-commit 拦截] 检测到疑似真实环境变量文件: $file（仅允许提交 .env.example）"
+    HAS_ERROR=1
+  fi
+  if [[ "$base" =~ \.(pem|key|p12|pfx)$ ]]; then
+    echo "[pre-commit 拦截] 检测到私钥/证书文件: $file（严禁入库）"
+    HAS_ERROR=1
+  fi
+
+  # 3. 暂存文件体积检查 (>5MB)
+  size="$(git cat-file -s ":$file" 2>/dev/null || echo 0)"
+  if [[ "$size" -gt "$MAX_BYTES" ]]; then
+    echo "[pre-commit 拦截] 文件超过 5MB 限制 ($((size / 1024 / 1024))MB): $file"
+    echo "  -> 请将大体积原始数据放入 data/raw/ 或 data/processed/。"
+    HAS_ERROR=1
+  fi
+
+  # 4. 明文密钥特征检查（跳过本钩子文件自身）
+  if [[ "$file" != ".githooks/pre-commit" ]]; then
+    added_lines="$(git diff --cached -U0 -- "$file" | grep -E '^\+[^+]' || true)"
+    if [[ -n "$added_lines" ]]; then
+      if echo "$added_lines" | grep -Eq '(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50,}|sk-[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)'; then
+        echo "[pre-commit 拦截] 在 $file 的新增内容中检测到疑似硬编码 API Key / Token / 私钥！"
+        echo "  -> 请改用环境变量读取，切勿将真实密钥写入代码或文档。"
+        HAS_ERROR=1
+      fi
+    fi
+  fi
+done <<< "$STAGED_FILES"
+
+if [[ "$HAS_ERROR" -ne 0 ]]; then
+  echo ""
+  echo "提交已中止：请修复上述问题后重新执行 git add 与 git commit。"
+  exit 1
+fi

@@ -1,0 +1,28 @@
+# 统一跨平台文本换行符为 LF
+* text=auto eol=lf
+
+# 脚本与 Git Hooks 强制使用 LF，防止 CRLF 导致执行失败
+*.sh text eol=lf
+*.py text eol=lf
+.githooks/* text eol=lf
+Makefile text eol=lf
+
+# 文档与配置文件
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+
+# 二进制资源声明，避免误做文本 diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar.gz binary
+*.woff binary
+*.woff2 binary

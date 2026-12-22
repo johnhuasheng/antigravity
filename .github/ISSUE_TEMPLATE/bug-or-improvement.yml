@@ -1,0 +1,26 @@
+name: "问题记录 / 优化项"
+description: "记录仓库内已有项目、脚本或工作区配置的 Bug 与改进点"
+title: "[Fix] "
+labels: ["fix"]
+body:
+  - type: input
+    id: target_path
+    attributes:
+      label: "涉及项目或脚本路径"
+      placeholder: "例如：projects/my-app 或 scripts/python/sync.py"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "当前现象或痛点"
+      placeholder: "描述报错信息、异常表现或希望改进的地方..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "期望行为（可选）"
+      placeholder: "修复或优化后希望达到的效果..."

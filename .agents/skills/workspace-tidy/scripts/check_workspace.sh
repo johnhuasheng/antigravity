@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 # =============================================================================
 # Antigravity 工作区整洁度与规范巡检脚本
-# 用法：在仓库根目录运行 `bash .agents/skills/workspace-tidy/scripts/check_workspace.sh`
+# 用法：
+#   交互巡检：bash .agents/skills/workspace-tidy/scripts/check_workspace.sh
+#   CI 严格模式：bash .agents/skills/workspace-tidy/scripts/check_workspace.sh --strict
 # =============================================================================
 set -euo pipefail
+
+STRICT_MODE=false
+if [[ "${1:-}" == "--strict" ]]; then
+  STRICT_MODE=true
+fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 cd "$REPO_ROOT"
@@ -17,11 +24,15 @@ echo "=================================================="
 # 1. 检查根目录是否存在未授权的散落文件或文件夹
 ALLOWED_ROOT_ITEMS=(
   ".git"
-  ".gitignore"
-  ".editorconfig"
+  ".github"
+  ".githooks"
   ".agents"
+  ".gitignore"
+  ".gitattributes"
+  ".editorconfig"
   "README.md"
   "AGENTS.md"
+  "Makefile"
   "projects"
   "scripts"
   "docs"
@@ -95,7 +106,7 @@ if [[ "$LARGE_FILES" -eq 0 ]]; then
   echo "  [OK] 未发现大文件误入库风险。"
 fi
 
-# 4. 统计 playground/ 当前实验数量
+# 4. 盘点 playground/ 沙盒实验
 echo ""
 echo "[4/4] 盘点 playground/ 沙盒实验..."
 PLAYGROUND_ITEMS=0
@@ -118,5 +129,8 @@ if [[ "$WARN_COUNT" -eq 0 ]]; then
   echo " 巡检完成：工作区完全符合规范 (0 项告警)"
 else
   echo " 巡检完成：共发现 $WARN_COUNT 项待整理提示"
+  if [[ "$STRICT_MODE" == true ]]; then
+    exit 1
+  fi
 fi
 echo "=================================================="

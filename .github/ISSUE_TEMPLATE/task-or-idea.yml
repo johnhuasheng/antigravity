@@ -1,0 +1,34 @@
+name: "新想法 / 待办任务"
+description: "记录想让 Antigravity 开发的新项目、自动化脚本、调研课题或沙盒实验"
+title: "[Task] "
+labels: ["todo"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: "计划归属分类"
+      description: "这项任务完成后预计归档到仓库哪个一级目录？"
+      options:
+        - "projects/ （正式独立项目或应用）"
+        - "scripts/ （轻量自动化脚本或小工具）"
+        - "docs/ （技术调研报告、方案设计或笔记）"
+        - "playground/ （快速灵感验证与沙盒实验）"
+        - "待定（交由 Antigravity 评估决定）"
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: "需求背景与目标"
+      description: "用自然语言描述你想解决什么问题、实现什么效果。"
+      placeholder: "例如：做一个支持 Markdown 导出的个人每日复盘小工具..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "预期产出 / 关键要求（可选）"
+      description: "技术栈偏好、输入输出格式或完成标准。"
+      placeholder: "- 使用 Python / React...\n- 支持命令行一键运行..."

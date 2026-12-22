@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# =============================================================================
+# Git commit-msg 钩子：强制校验 Conventional Commits 规范前缀
+# 允许示例：feat(projects): 新增个人书签应用 / docs: 更新调研索引
+# =============================================================================
+set -euo pipefail
+
+MSG_FILE="$1"
+FIRST_LINE="$(grep -v '^#' "$MSG_FILE" | head -n 1 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+
+# 允许 Git 自动生成的 Merge / Revert 提交
+if [[ "$FIRST_LINE" =~ ^(Merge|Revert)\  ]]; then
+  exit 0
+fi
+
+PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_./-]+\))?!?: .{2,}$'
+
+if ! [[ "$FIRST_LINE" =~ $PATTERN ]]; then
+  echo "[commit-msg 拦截] 提交信息不符合工作区规范："
+  echo "  当前内容: $FIRST_LINE"
+  echo ""
+  echo "  要求格式: <type>(<可选scope>): <中文简明说明>"
+  echo "  可用 type: feat | fix | docs | refactor | test | chore | style | perf | ci | build"
+  echo "  正确示例:"
+  echo "    feat(projects): 初始化习惯打卡应用"
+  echo "    docs(research): 新增主流向量数据库对比报告"
+  echo "    chore(workspace): 归档旧沙盒实验并更新索引"
+  exit 1
+fi

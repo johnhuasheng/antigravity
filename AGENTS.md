@@ -18,7 +18,7 @@ description: johnhuasheng/antigravity 个人综合工作区全局核心规则（
 
 ## 2. 目录边界与文件归档铁律
 
-**严禁在仓库根目录随意创建或遗留业务代码、测试脚本、临时数据、日志或散落文档。** 根目录仅允许存放全局配置文件（`README.md`、`AGENTS.md`、`.gitignore`、`.editorconfig`）与下列一级目录。
+**严禁在仓库根目录随意创建或遗留业务代码、测试脚本、临时数据、日志或散落文档。** 根目录仅允许存放全局工程配置文件（`README.md`、`AGENTS.md`、`Makefile`、`.gitignore`、`.gitattributes`、`.editorconfig`）、平台与钩子配置目录（`.agents/`、`.github/`、`.githooks/`）以及下列一级业务目录。
 
 新建任何内容时，必须按以下职责自动归位：
 

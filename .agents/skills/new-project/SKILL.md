@@ -22,9 +22,9 @@ description: >-
 - **若为 `projects/<project-name>/`**：
   1. 读取仓库模板 [`../../../templates/project-readme.md`](../../../templates/project-readme.md)，生成该项目的 `README.md`（使用简体中文填写简介、技术栈与启动步骤）。
   2. 在该子项目目录内部初始化独立的依赖配置文件（如 `package.json`、`pyproject.toml` 等），切勿污染仓库根目录。
-  3. 如涉及密钥或环境配置，创建带中文注释的 `.env.example`。
+  3. 如涉及密钥或环境配置，参考 [`../../../templates/env.example`](../../../templates/env.example) 创建带中文注释的 `.env.example`。
 - **若为 `scripts/<lang>/`**：
-  1. 在脚本文件头部编写清晰的中文说明注释（功能概述、依赖要求、运行示例命令）。
+  1. 优先参考标准起手模板 [`../../../templates/python-script.py`](../../../templates/python-script.py) 或 [`../../../templates/shell-script.sh`](../../../templates/shell-script.sh)，在脚本头部写明中文用途、依赖要求与运行示例命令。
   2. 若需要测试小样本数据，存放在 `data/samples/`；原始大文件或输出文件指向 `data/raw/` 或 `data/processed/`。
 
 ## 3. 同步登记目录索引

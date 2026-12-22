@@ -14,4 +14,4 @@
 
 | 文档路径 | 主题摘要 | 类别 | 日期 |
 | :--- | :--- | :--- | :--- |
-| _暂无文档_ | _完成重要调研或方案设计后在此登记_ | - | - |
+| [`notes/antigravity-usage-guide.md`](./notes/antigravity-usage-guide.md) | Antigravity 个人工作区高效口令、斜杠命令与安全护栏指南 | 指南笔记 | 2026-12-22 |
