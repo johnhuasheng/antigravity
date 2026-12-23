@@ -467,7 +467,7 @@ class MultiAlgorithmSignalDispatcher:
                     unit.request_phase(nxt, reason="RL未加载模型·安全基线回退")
                 return
 
-            # 构建与 TrafficSignalGymEnv 完全一致的 12 维归一化状态观测向量
+            # 构建与 TrafficSignalGymEnv 完全一致的 14 维归一化状态观测向量
             state_vec = build_rl_observation_vector(unit, obs)
             if unit.elapsed_in_stage >= max(cur_ph.min_green, decision_step):
                 action_raw, _ = self.loaded_rl_model.predict(state_vec, deterministic=True)
@@ -481,16 +481,40 @@ class MultiAlgorithmSignalDispatcher:
                     if req_pid in seq:
                         chosen_pid = req_pid
 
+                # 独立安全控制器防饥饿与空放保护护盾 (Anti-Starvation & Empty-Green Shield)
+                cur_q, cur_near, _, _, _ = self._phase_metrics(unit, unit.current_phase_id, obs)
+                other_stats = {
+                    pid: self._phase_metrics(unit, pid, obs)
+                    for pid in seq
+                    if pid != unit.current_phase_id and unit.get_phase(pid).code != "PED_SCRAMBLE"
+                }
+                shield_note = ""
+                if other_stats:
+                    starved_pid = max(
+                        other_stats.keys(),
+                        key=lambda p: other_stats[p][2] + other_stats[p][0] * 3.5,
+                    )
+                    st_q, st_near, st_wait, _, _ = other_stats[starved_pid]
+                    if st_wait >= 26.0 or (cur_q + cur_near == 0 and (st_q + st_near) >= 2):
+                        chosen_pid = starved_pid
+                        shield_note = " (安全护盾防饥饿接管)"
+                    elif chosen_pid != unit.current_phase_id:
+                        ch_q, ch_near, _, _, _ = self._phase_metrics(unit, chosen_pid, obs)
+                        if (ch_q + ch_near) == 0 and (st_q + st_near) >= 2:
+                            chosen_pid = starved_pid
+                            shield_note = " (安全护盾防空放校准)"
+
                 unit.diagnostics = {
                     "algorithm": "rl_agent",
                     "model_loaded": True,
                     "model_algo": self.loaded_rl_meta.get("algo", "PPO"),
                     "last_action": action,
                     "target_phase": chosen_pid,
+                    "safety_shield": bool(shield_note),
                 }
                 if chosen_pid != unit.current_phase_id or unit.elapsed_in_stage >= cur_ph.max_green:
                     final_pid = chosen_pid if chosen_pid != unit.current_phase_id else unit.next_phase_in_sequence()
-                    unit.request_phase(final_pid, reason=f"RL神经网络推理动作 a={action}")
+                    unit.request_phase(final_pid, reason=f"RL神经网络推理动作 a={action}{shield_note}")
 
 
 def build_rl_observation_vector(unit: SafeSignalUnit, obs: IntersectionObservation) -> np.ndarray:

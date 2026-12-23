@@ -296,7 +296,7 @@ class MicroTrafficEngine:
 
     def _pick_od_pair(self) -> tuple[str, str] | None:
         """结合 24h 时间段与 18 类城市功能区位置生成真实起终点对 (OD Pair)。"""
-        spawn_nodes = [n.id for n in self.city_map.nodes if n.node_type in ("spawn", "ramp")]
+        spawn_nodes = [n.id for n in self.city_map.nodes if n.node_type == "spawn"]
         all_valid = spawn_nodes if len(spawn_nodes) >= 4 else [n.id for n in self.city_map.nodes]
         if len(all_valid) < 2:
             return None
@@ -377,7 +377,26 @@ class MicroTrafficEngine:
             route_idx = 0
             cand_s = 2.0
 
-        for ln in range(geom.edge.lanes):
+        # 根据下一路口转向意图优先分配对应功能车道（左转靠内侧0道、右转靠外侧道、直行优先中间/外侧直行道）
+        first_turn = "S"
+        if route_idx + 1 < len(route):
+            g_nxt_first = self.road_graph.geoms[route[route_idx + 1]]
+            first_turn = classify_turn(geom.heading, g_nxt_first.heading)
+
+        n_lanes = geom.edge.lanes
+        if first_turn in ("L", "U"):
+            lane_order = list(range(n_lanes))
+        elif first_turn == "R":
+            lane_order = list(reversed(range(n_lanes)))
+        else:
+            through_lanes = [ln for ln in range(1, n_lanes)]
+            if kind not in ("bicycle", "bus", "heavy_truck"):
+                self.rng.shuffle(through_lanes)
+            else:
+                through_lanes.reverse()
+            lane_order = through_lanes + ([0] if n_lanes > 0 else [])
+
+        for ln in lane_order:
             conflict = False
             for v in self.vehicles.values():
                 if not v.in_junction and v.edge_id == first_eid and v.lane == ln:
@@ -598,12 +617,12 @@ class MicroTrafficEngine:
 
         self._cleanup_expired_events()
 
-        # 1. 按时段 OD 需求发车 + 消化待入网积压队列
+        # 1. 按时段 OD 需求发车 + 消化待入网积压队列（匹配交叉口物理饱和流率，避免超容量死锁）
         tod_factor, _ = self._time_of_day_demand_factor()
         n_signals = max(1, len(self.signals))
-        # 根据城市规模自适应基础生成率，保证 3x3 ~ 10x10 均有饱满且不瞬间卡死的真实交通流
-        base_rate = min(5.2, 0.95 + 0.16 * n_signals) * tod_factor * self.demand_scale
-        max_active_cap = min(550, 75 + n_signals * 14)
+        total_lane_km = sum(g.length * g.edge.lanes for g in self.road_graph.geoms.values()) / 1000.0
+        base_rate = min(2.6, 0.22 + 0.036 * n_signals) * tod_factor * self.demand_scale
+        max_active_cap = min(450, max(48, int(total_lane_km * 12.0)))
 
         if len(self.vehicles) < max_active_cap:
             # 优先放行积压队列
@@ -734,13 +753,16 @@ class MicroTrafficEngine:
                             must_hold_at_stopline = True
                         else:
                             nxt_geom = self.road_graph.geoms[nxt_eid]
+                            nxt_to_node = self.road_graph.nodes[nxt_geom.edge.to_node]
+                            is_exit_leg = nxt_to_node.node_type in ("spawn", "ramp")
                             target_ln = min(v.lane, nxt_geom.edge.lanes - 1)
                             nxt_lane_vehs = lane_lists.get((nxt_eid, target_ln), [])
-                            if nxt_lane_vehs and nxt_lane_vehs[0].s < (v.spec.length + nxt_lane_vehs[0].spec.length * 0.5 + 3.2):
+                            req_clear = (v.spec.length + 1.8) if (is_exit_leg or v.wait_time > 18.0) else (v.spec.length + 5.2)
+                            if nxt_lane_vehs and nxt_lane_vehs[0].s < req_clear:
                                 must_hold_at_stopline = True
                             # 检查路口盒区内是否有冲突方向车辆正在转向穿行
                             for occ_v in junction_occupants.get(to_node.id, []):
-                                if abs(math.sin(occ_v.heading - geom.heading)) > 0.45 and occ_v.junc_s < occ_v.junc_len * 0.78:
+                                if abs(math.sin(occ_v.heading - geom.heading)) > 0.45 and occ_v.junc_s < occ_v.junc_len * 0.72:
                                     must_hold_at_stopline = True
                                     break
 
@@ -906,6 +928,9 @@ class MicroTrafficEngine:
             target_lane = 0
         elif v.next_turn == "R":
             target_lane = g_nxt.edge.lanes - 1
+        elif g_nxt.edge.lanes >= 2 and target_lane == 0:
+            # 直行驶入多车道路段时优先进入直行道 (lane>=1)，避免占满下一路口的左转专用道
+            target_lane = 1
 
         p0_x, p0_y, p0_z, h0 = self.road_graph.sample_lane_pose(
             v.edge_id, max(2.0, g_cur.length - STOP_LINE_MARGIN), v.lane
@@ -949,22 +974,31 @@ class MicroTrafficEngine:
                 continue
 
             for idx, v in enumerate(list(lst)):
-                if v.is_broken_down or v.lane_change_cooldown > 0.0 or v.s < 8.0 or v.s > geom.length - STOP_LINE_MARGIN - 6.0:
+                if v.is_broken_down or v.lane_change_cooldown > 0.0 or v.s < 4.5 or v.s > geom.length - STOP_LINE_MARGIN - 2.5:
                     continue
 
                 desired_dir = 0
-                # 1) 转向预对齐需求：左转靠内侧车道 (0)，右转靠外侧车道 (num_lanes-1)
+                mandatory_align = False
+                # 1) 转向预对齐需求：左转靠内侧车道 (0)，右转靠外侧车道 (num_lanes-1)，直行让出内侧左转道
                 if v.next_turn in ("L", "U") and ln > 0:
                     desired_dir = -1
+                    mandatory_align = True
                 elif v.next_turn == "R" and ln < num_lanes - 1:
                     desired_dir = 1
+                    mandatory_align = True
+                elif v.next_turn == "S" and ln == 0 and num_lanes >= 2:
+                    desired_dir = 1
+                    mandatory_align = True
                 else:
                     # 2) 超车换道需求：前方 24m 内有慢车或抛锚车阻挡
                     if idx + 1 < len(lst):
                         lead = lst[idx + 1]
                         gap = lead.s - v.s - 0.5 * (lead.spec.length + v.spec.length)
                         if gap < 24.0 and (lead.is_broken_down or lead.speed < min(v.spec.max_speed, geom.edge.speed_limit) * 0.68):
-                            desired_dir = -1 if ln > 0 else (1 if ln + 1 < num_lanes else 0)
+                            if ln > 1:
+                                desired_dir = -1
+                            elif ln + 1 < num_lanes:
+                                desired_dir = 1
 
                 if desired_dir == 0:
                     continue
@@ -978,17 +1012,17 @@ class MicroTrafficEngine:
                 safe = True
                 for nb in neighbors:
                     dist = nb.s - v.s
-                    min_clear = 0.5 * (nb.spec.length + v.spec.length) + v.spec.min_gap + 2.2
-                    if dist >= 0 and dist < min_clear + max(0.0, v.speed - nb.speed) * 0.9:
+                    min_clear = 0.5 * (nb.spec.length + v.spec.length) + v.spec.min_gap + (1.4 if mandatory_align else 2.2)
+                    if dist >= 0 and dist < min_clear + max(0.0, v.speed - nb.speed) * 0.85:
                         safe = False
                         break
-                    if dist < 0 and (-dist) < min_clear + max(0.0, nb.speed - v.speed) * 1.1:
+                    if dist < 0 and (-dist) < min_clear + max(0.0, nb.speed - v.speed) * 0.95:
                         safe = False
                         break
 
                 if safe:
                     v.lane = target_ln
-                    v.lane_change_cooldown = 3.2
+                    v.lane_change_cooldown = 1.8 if mandatory_align else 3.2
                     v.turn_signal = "L" if desired_dir < 0 else "R"
 
     def _collect_intersection_obs(

@@ -1,0 +1,11 @@
+{
+  "name": "ppo_cbd_verified",
+  "algo": "PPO",
+  "map_id": "city_3x3_cbd",
+  "learning_rate": 0.0003,
+  "timesteps": 240,
+  "best_reward": 60.25,
+  "is_best": false,
+  "device": "cpu",
+  "saved_at": "2026-12-23 10:41:59"
+}

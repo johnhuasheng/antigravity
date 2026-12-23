@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { motionBuffer, shortestAngleLerp, useSimStore } from '../store/useSimStore';
 import type { VehicleDetail, VehicleKind } from '../types/simulation';
 import { apiGet } from '../utils/api';
+import { getHeadlightBeamTexture } from '../utils/proceduralTextures';
 
 const MAX_VEH = 600;
 
@@ -445,11 +446,78 @@ export function VehicleFleet({ castShadow }: { castShadow: boolean }) {
         <meshBasicMaterial color="#f59e0b" />
       </instancedMesh>
 
+      {/* 9. 夜间/雨雾天气车辆前照灯地面投射光锥 */}
+      <NightHeadlightBeams />
+
       {/* 选中车辆底部追踪光环 */}
       <mesh ref={selRingRef} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[2.9, 3.6, 28]} />
         <meshBasicMaterial color="#22d3ee" side={THREE.DoubleSide} />
       </mesh>
     </group>
+  );
+}
+
+function NightHeadlightBeams() {
+  const beamRef = useRef<THREE.InstancedMesh>(null);
+  const beamTex = useMemo(() => getHeadlightBeamTexture(), []);
+  const scratch = useMemo(
+    () => ({
+      mat: new THREE.Matrix4(),
+      pos: new THREE.Vector3(),
+      quat: new THREE.Quaternion(),
+      euler: new THREE.Euler(),
+      scale: new THREE.Vector3(7.2, 3.2, 1),
+    }),
+    []
+  );
+
+  useFrame(() => {
+    const mesh = beamRef.current;
+    if (!mesh) return;
+    const h = motionBuffer.timeOfDay % 24;
+    const active = h >= 17.6 || h <= 6.6 || motionBuffer.weather === 'rainy' || motionBuffer.weather === 'foggy';
+    mesh.visible = active;
+    if (!active) return;
+
+    const now = performance.now();
+    const alpha = Math.min(1.1, Math.max(0, (now - motionBuffer.lastFramePerfMs) / Math.max(25, motionBuffer.frameIntervalMs)));
+    let idx = 0;
+    for (const [id, cur] of motionBuffer.currVehicles.entries()) {
+      if (idx >= MAX_VEH || cur.k === 'bicycle') continue;
+      const prev = motionBuffer.prevVehicles.get(id);
+      let ix = cur.x;
+      let iy = cur.y;
+      let iz = cur.z;
+      let ih = cur.h;
+      if (prev && Math.hypot(cur.x - prev.x, cur.z - prev.z) < 28) {
+        ix = prev.x + (cur.x - prev.x) * alpha;
+        iy = prev.y + (cur.y - prev.y) * alpha;
+        iz = prev.z + (cur.z - prev.z) * alpha;
+        ih = shortestAngleLerp(prev.h, cur.h, alpha);
+      }
+      const prof = PROFILES[cur.k] || PROFILES.sedan;
+      const fwdDist = prof.len * 0.5 + 3.4;
+      scratch.pos.set(ix + Math.cos(ih) * fwdDist, iy + 0.14, iz + Math.sin(ih) * fwdDist);
+      scratch.euler.set(-Math.PI / 2, -ih, 0, 'YXZ');
+      scratch.quat.setFromEuler(scratch.euler);
+      scratch.mat.compose(scratch.pos, scratch.quat, scratch.scale);
+      mesh.setMatrixAt(idx++, scratch.mat);
+    }
+    mesh.count = idx;
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={beamRef} args={[undefined, undefined, MAX_VEH]} visible={false} frustumCulled={false}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial
+        map={beamTex}
+        transparent
+        opacity={0.45}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+      />
+    </instancedMesh>
   );
 }

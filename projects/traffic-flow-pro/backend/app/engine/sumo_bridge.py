@@ -270,19 +270,93 @@ class SumoTrafficEngine:
         total_min = int((self.time_of_day * 60.0) % 1440)
         return f"{total_min // 60:02d}:{total_min % 60:02d}"
 
+    def _collect_traci_obs(self, node_id: str) -> Any:
+        from ..controllers.algorithms import IntersectionObservation
+
+        nd = self.road_graph.nodes[node_id]
+        queues: dict[str, int] = {}
+        near: dict[str, int] = {}
+        waits: dict[str, float] = {}
+        arr_rates: dict[str, float] = {}
+        down_occ: dict[str, float] = {}
+
+        if self._conn is not None:
+            out_occ_vals = []
+            for _, _, odata in self.road_graph.graph.out_edges(node_id, data=True):
+                oeid = odata["edge_id"]
+                try:
+                    out_occ_vals.append(min(1.0, float(self._conn.edge.getLastStepOccupancy(oeid)) / 100.0))
+                except Exception:
+                    pass
+            avg_out_occ = sum(out_occ_vals) / max(1, len(out_occ_vals))
+
+            for _, _, edata in self.road_graph.graph.in_edges(node_id, data=True):
+                eid = edata["edge_id"]
+                app = self.road_graph.geoms[eid].approach_dir
+                try:
+                    halting = int(self._conn.edge.getLastStepHaltingNumber(eid))
+                    total_v = int(self._conn.edge.getLastStepVehicleNumber(eid))
+                    w_sec = float(self._conn.edge.getWaitingTime(eid))
+                except Exception:
+                    halting, total_v, w_sec = 0, 0, 0.0
+                s_mov = f"{app}_S"
+                l_mov = f"{app}_L"
+                queues[s_mov] = halting
+                queues[l_mov] = max(0, halting // 3)
+                near[s_mov] = max(0, total_v - halting)
+                waits[s_mov] = w_sec / max(1, halting)
+                arr_rates[s_mov] = total_v * 0.08
+                down_occ[s_mov] = avg_out_occ
+                down_occ[l_mov] = avg_out_occ
+
+        return IntersectionObservation(
+            node_id=node_id,
+            x=nd.x,
+            z=nd.z,
+            sim_time=self.sim_time,
+            queue_by_movement=queues,
+            approaching_near_by_movement=near,
+            wait_time_by_movement=waits,
+            arrival_rate_by_movement=arr_rates,
+            downstream_occupancy_by_movement=down_occ,
+        )
+
+    def _sync_signal_to_traci_tls(self, node_id: str, unit: SafeSignalUnit) -> None:
+        if self._conn is None:
+            return
+        try:
+            cur_state = self._conn.trafficlight.getRedYellowGreenState(node_id)
+            n_links = len(cur_state)
+            if n_links == 0:
+                return
+            lights = unit.direction_lights()
+            # SUMO netconvert 十字路口链接按 北->东->南->西 顺时针排列：构建对应的 r/y/G 状态串
+            dirs = ["N", "E", "S", "W"]
+            chars: list[str] = []
+            for i in range(n_links):
+                d = dirs[(i * 4) // n_links % 4]
+                is_left = (i % max(1, n_links // 4)) == (max(1, n_links // 4) - 1) and n_links >= 8
+                c = lights.get(f"{d}_{'L' if is_left else 'S'}", "R")
+                chars.append("G" if c == "G" else ("y" if c == "Y" else "r"))
+            self._conn.trafficlight.setRedYellowGreenState(node_id, "".join(chars))
+        except Exception:
+            pass
+
     def step(self, num_substeps: int = 1) -> None:
         if self._conn is None:
             return
         t0 = time.perf_counter()
+        tls_ids = set(self._conn.trafficlight.getIDList())
         for _ in range(max(1, num_substeps)):
             self._conn.simulationStep()
             self.sim_time += self.dt
             self.time_of_day = (self.time_of_day + self.dt / 600.0) % 24.0
             self.completed_trips += int(self._conn.simulation.getArrivedNumber())
-            for unit in self.signals.values():
-                unit.step_transition(self.dt)
-                if unit.stage == "GREEN" and unit.elapsed_in_stage >= unit.get_phase().green:
-                    unit.request_phase(unit.next_phase_in_sequence(), reason="SUMO同步配时")
+            for nid, unit in self.signals.items():
+                obs = self._collect_traci_obs(nid)
+                self.dispatcher.step_unit(unit, obs, self.dt)
+                if nid in tls_ids:
+                    self._sync_signal_to_traci_tls(nid, unit)
         self._sync_vehicles_from_traci()
         self.last_step_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 

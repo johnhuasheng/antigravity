@@ -256,3 +256,40 @@ export function getRoadSignTexture(roadName: string, speedLimitKmh: number): THR
     ctx.fillText(String(Math.round(speedLimitKmh)), cx, cy + 2);
   });
 }
+
+/**
+ * 路灯夜间地面柔和暖黄圆形光斑透明贴图（Additive 叠加照明）
+ */
+export function getLightPoolTexture(): THREE.CanvasTexture {
+  return makeCachedTexture('lamp_ground_pool', 128, 128, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const grad = ctx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+    grad.addColorStop(0, 'rgba(253, 224, 71, 0.62)');
+    grad.addColorStop(0.45, 'rgba(251, 191, 36, 0.24)');
+    grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  });
+}
+
+/**
+ * 车辆夜间前照大灯地面扇形光锥贴图（本地 +X 向前投射）
+ */
+export function getHeadlightBeamTexture(): THREE.CanvasTexture {
+  return makeCachedTexture('veh_headlight_cone', 256, 128, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const grad = ctx.createLinearGradient(0, h / 2, w, h / 2);
+    grad.addColorStop(0, 'rgba(254, 249, 195, 0.58)');
+    grad.addColorStop(0.5, 'rgba(186, 230, 253, 0.22)');
+    grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(4, h * 0.34);
+    ctx.lineTo(w - 4, 4);
+    ctx.lineTo(w - 4, h - 4);
+    ctx.lineTo(4, h * 0.66);
+    ctx.closePath();
+    ctx.fill();
+  });
+}

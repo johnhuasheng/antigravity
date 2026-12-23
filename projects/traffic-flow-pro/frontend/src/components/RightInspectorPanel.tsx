@@ -1,18 +1,36 @@
+import { useEffect, useMemo } from 'react';
 import {
   Activity,
   Car,
   ChevronRight,
   Cpu,
+  Crosshair,
   Eye,
   Navigation,
   Sliders,
   TrafficCone,
+  X,
 } from 'lucide-react';
-import { useSimStore } from '../store/useSimStore';
-import { apiPost } from '../utils/api';
+import { motionBuffer, useSimStore } from '../store/useSimStore';
+import type { VehicleDetail } from '../types/simulation';
+import { apiGet, apiPost } from '../utils/api';
+
+const KIND_LABELS_ZH: Record<string, string> = {
+  ambulance: '急救车',
+  fire_truck: '消防车',
+  bus: '公交车',
+  heavy_truck: '集卡货车',
+  light_truck: '厢式货车',
+  taxi: '出租车',
+  ev: '新能源',
+  suv: 'SUV',
+  sedan: '轿车',
+  motorcycle: '摩托车',
+  bicycle: '自行车',
+};
 
 /**
- * 右侧可折叠/可调宽专业属性检视器 + 真实硬件与渲染性能监控面板。
+ * 右侧可折叠/可调宽专业属性检视器 + 真实硬件与渲染性能监控面板 + 快速锁车追踪。
  */
 export function RightInspectorPanel() {
   const rightCollapsed = useSimStore((s) => s.rightCollapsed);
@@ -25,8 +43,45 @@ export function RightInspectorPanel() {
   const selectedNodeId = useSimStore((s) => s.selectedNodeId);
   const selectedVehicleId = useSimStore((s) => s.selectedVehicleId);
   const selectedVehicleDetail = useSimStore((s) => s.selectedVehicleDetail);
+  const selectVehicle = useSimStore((s) => s.selectVehicle);
   const openTimingModal = useSimStore((s) => s.openTimingModal);
   const setCameraMode = useSimStore((s) => s.setCameraMode);
+
+  // 选中车辆时每 1.2s 自动刷新一次单车精确行程属性，若车辆已完成行程驶出则优雅复位
+  useEffect(() => {
+    if (!selectedVehicleId) return;
+    let cancelled = false;
+    const syncDetail = async () => {
+      try {
+        const detail = await apiGet<VehicleDetail>(`/api/vehicles/${selectedVehicleId}`);
+        if (!cancelled) {
+          selectVehicle(selectedVehicleId, detail);
+        }
+      } catch {
+        if (!cancelled && !motionBuffer.currVehicles.has(selectedVehicleId)) {
+          selectVehicle(null, null);
+        }
+      }
+    };
+    void syncDetail();
+    const timer = window.setInterval(() => void syncDetail(), 1200);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [selectedVehicleId, selectVehicle]);
+
+  // 从实时运动双缓冲池提取最多 6 辆代表性在途车辆（急救车/消防车/公交/货车优先）供一键锁定
+  const quickVehicles = useMemo(() => {
+    const arr = Array.from(motionBuffer.currVehicles.values());
+    arr.sort((a, b) => {
+      const pa = a.em === 1 ? 0 : a.k === 'bus' || a.k === 'heavy_truck' ? 1 : 2;
+      const pb = b.em === 1 ? 0 : b.k === 'bus' || b.k === 'heavy_truck' ? 1 : 2;
+      if (pa !== pb) return pa - pb;
+      return a.id.localeCompare(b.id);
+    });
+    return arr.slice(0, 6);
+  }, [worldMeta?.sim_time]);
 
   if (rightCollapsed) {
     return (
@@ -118,7 +173,7 @@ export function RightInspectorPanel() {
             </div>
             <div className="px-2 py-1 rounded bg-slate-900/40 flex justify-between">
               <span className="text-slate-400">Draw Calls</span>
-              <span>{renderPerf.drawCalls}</span>
+              <span id="perf-draw-calls">{renderPerf.drawCalls}</span>
             </div>
             <div className="px-2 py-1 rounded bg-slate-900/40 flex justify-between">
               <span className="text-slate-400">三角形数</span>
@@ -192,17 +247,68 @@ export function RightInspectorPanel() {
           </section>
         )}
 
-        {/* 3. 选中车辆实时遥测卡片（点击 3D 场景中任意车辆触发） */}
+        {/* 2.5 快速锁定在途/特种车辆（支持 3D 场景点击或此处一键锁定跟拍） */}
+        {quickVehicles.length > 0 && (
+          <section className="tf-card rounded-md p-2.5 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-slate-300 flex items-center gap-1.5">
+                <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+                快速锁定在途/特种车辆
+              </span>
+              <span className="text-[10px] text-slate-400">特种/公交优先</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1">
+              {quickVehicles.map((qv, idx) => {
+                const isSel = selectedVehicleId === qv.id;
+                return (
+                  <button
+                    key={qv.id}
+                    id={`btn-quick-pick-vehicle-${idx}`}
+                    type="button"
+                    onClick={() => selectVehicle(qv.id, null)}
+                    className={`px-2 py-1 rounded text-[11px] flex items-center justify-between border transition ${
+                      isSel
+                        ? 'bg-cyan-600/30 border-cyan-400 text-cyan-200'
+                        : qv.em === 1
+                          ? 'bg-rose-950/40 border-rose-600/50 text-rose-200 hover:border-rose-400'
+                          : 'bg-slate-900/50 border-slate-700/70 text-slate-300 hover:border-cyan-500'
+                    }`}
+                  >
+                    <span className="truncate font-mono">{qv.id}</span>
+                    <span className="text-[10px] opacity-85 shrink-0 ml-1">
+                      {KIND_LABELS_ZH[qv.k] ?? qv.k}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* 3. 选中车辆实时遥测卡片（点击 3D 场景或上方快捷列表触发） */}
         {selectedVehicleId && (
-          <section className="tf-card rounded-md p-2.5 space-y-2 border-cyan-500/60">
+          <section id="selected-vehicle-telemetry-card" className="tf-card rounded-md p-2.5 space-y-2 border-cyan-500/60">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-cyan-400 flex items-center gap-1.5">
                 <Car className="w-3.5 h-3.5" />
                 选中车辆遥测 · {selectedVehicleId}
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px]">
-                {selectedVehicleDetail?.label_zh ?? '追踪中'}
-              </span>
+              <div className="flex items-center gap-1">
+                <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px]">
+                  {selectedVehicleDetail?.label_zh ?? '追踪中'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectVehicle(null, null);
+                    setCameraMode('isometric_45');
+                  }}
+                  className="p-0.5 rounded hover:bg-slate-700/60 text-slate-400"
+                  title="取消锁定"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
             </div>
 
             {selectedVehicleDetail ? (
@@ -230,6 +336,7 @@ export function RightInspectorPanel() {
 
             <div className="flex gap-1.5 pt-1">
               <button
+                id="btn-follow-selected-vehicle"
                 type="button"
                 onClick={() => setCameraMode('follow_vehicle')}
                 className="flex-1 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium flex items-center justify-center gap-1"
@@ -238,6 +345,7 @@ export function RightInspectorPanel() {
                 追尾跟随 (F)
               </button>
               <button
+                id="btn-fpv-selected-vehicle"
                 type="button"
                 onClick={() => setCameraMode('driver_fpv')}
                 className="flex-1 py-1.5 rounded bg-cyan-700 hover:bg-cyan-600 text-white font-medium flex items-center justify-center gap-1"

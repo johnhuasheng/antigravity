@@ -162,23 +162,57 @@ def test_gymnasium_rl_env_and_short_ppo_training() -> None:
     assert "rl_model_metrics" in eval_report
 
 
+def test_pretrained_ppo_baseline_and_calibrated_flow() -> None:
+    cmap = generate_grid_city_map(3, 3)
+    mgr = RLTrainingManager()
+    models = [m["name"] for m in mgr.list_saved_models()]
+    assert "ppo_cbd_verified" in models
+    loaded = mgr.load_saved_model("ppo_cbd_verified")
+    assert loaded["loaded"] == "ppo_cbd_verified"
+
+    eng = MicroTrafficEngine(cmap, seed=42, algorithm_id="rl_agent")
+    eng.dispatcher.bind_rl_model(mgr.active_model, {"algo": mgr.active_algo})
+    eng.step(120)
+    m = eng.compute_metrics()
+    assert m["avg_speed_kmh"] >= 12.0
+    assert m["completed_trips"] > 0
+
+
 def test_fastapi_endpoints_sumo_and_exports() -> None:
     with TestClient(app) as client:
         r = client.get("/api/bootstrap")
         assert r.status_code == 200
         boot = r.json()
         assert len(boot["maps"]) >= 3
+        assert boot["rl_status"]["active_model_name"] is not None
 
-        rb = client.post("/api/experiments/benchmark", json={"algorithms": ["fixed_time", "max_pressure"], "duration_sec": 25.0, "seed": 42})
+        # 验证新增的在途车辆优先级列表与时间轴回放接口
+        r_veh = client.get("/api/vehicles")
+        assert r_veh.status_code == 200
+        assert len(r_veh.json()["vehicles"]) > 0
+
+        client.post("/api/sim/fast-forward", json={"duration_sec": 12.0})
+        r_rep = client.get("/api/replay")
+        assert r_rep.status_code == 200
+        assert len(r_rep.json()["replay_frames"]) >= 1
+
+        rb = client.post(
+            "/api/experiments/benchmark",
+            json={"algorithms": ["fixed_time", "max_pressure"], "duration_sec": 25.0, "seed": 42},
+        )
         assert rb.status_code == 200
         assert len(rb.json()["results"]) == 2
 
         if detect_sumo()["available"]:
             rs = client.post("/api/sim/config", json={"engine_type": "sumo"})
             assert rs.status_code == 200
+            client.post("/api/signals/algorithm", json={"algorithm_id": "max_pressure"})
+            r_step = client.post("/api/sim/control", json={"action": "step", "substeps": 8})
+            assert r_step.status_code == 200
             client.post("/api/sim/config", json={"engine_type": "micro"})
 
-        for fmt in ("pdf", "docx", "xlsx", "csv", "json"):
+        expected_min_bytes = {"pdf": 2500, "docx": 8000, "xlsx": 2000, "csv": 120, "json": 500}
+        for fmt, min_b in expected_min_bytes.items():
             rexp = client.get(f"/api/reports/export/{fmt}")
             assert rexp.status_code == 200
-            assert len(rexp.content) > 120
+            assert len(rexp.content) >= min_b

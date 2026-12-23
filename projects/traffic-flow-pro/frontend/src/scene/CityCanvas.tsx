@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import { EffectComposer, Bloom, SMAA } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { useSimStore } from '../store/useSimStore';
 import { SkyAndWeather } from './SkyAndWeather';
@@ -154,6 +154,7 @@ export function CityCanvas() {
 
         {enablePost && (
           <EffectComposer multisampling={quality === 'ultra' ? 4 : 0}>
+            <SMAA />
             <Bloom
               intensity={quality === 'ultra' ? 0.55 : 0.36}
               luminanceThreshold={0.82}

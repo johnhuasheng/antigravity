@@ -42,7 +42,7 @@ export function ArenaSplitView() {
   };
 
   return (
-    <div className="fixed inset-0 z-40 bg-graphite-950/95 backdrop-blur-md flex flex-col">
+    <div id="arena-split-overlay" className="fixed inset-0 z-40 bg-graphite-950/95 backdrop-blur-md flex flex-col">
       {/* 顶部对战计分牌 */}
       <div className="tf-panel h-14 px-4 border-b flex items-center justify-between">
         <div className="flex items-center gap-3">

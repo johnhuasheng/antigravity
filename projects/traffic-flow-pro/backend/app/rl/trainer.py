@@ -202,8 +202,9 @@ class RLTrainingManager:
                     "seed": 1024,
                 }
                 if self.active_algo == "PPO":
-                    kwargs["n_steps"] = max(16, min(64, steps_per_ep))
-                    kwargs["batch_size"] = 16
+                    n_s = max(16, min(64, steps_per_ep))
+                    kwargs["n_steps"] = n_s
+                    kwargs["batch_size"] = 16 if (n_s % 16 == 0) else (8 if (n_s % 8 == 0) else 4)
                 elif self.active_algo == "DQN":
                     kwargs["learning_starts"] = 16
                     kwargs["batch_size"] = 16

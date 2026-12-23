@@ -1,7 +1,9 @@
 """多格式真实仿真实验报告导出器 (PDF / Word .docx / Excel .xlsx / CSV / JSON)。
 
-所有导出数据均严格取自真实运行的仿真引擎轨迹、时间序列记录与多算法同种子对比实验结果。
-PDF 导出内置 ReportLab STSong-Light 中文 CID 字体注册，确保简体中文清晰无乱码。
+升级亮点：
+1. PDF 报告内置 ReportLab STSong-Light 中文 CID 字体，并直接绘制嵌入式矢量『车速与等待时间演化曲线图』与『多算法对比柱状图』。
+2. Word (.docx) 报告内置纯 Python 零外部依赖生成的真实高清 PNG 曲线与对比柱状图插图。
+3. 所有数据 100% 取自真实执行的仿真轨迹与同随机种子多算法对比实验。
 """
 
 from __future__ import annotations
@@ -10,10 +12,16 @@ import csv
 from datetime import datetime
 import io
 import json
+import struct
 from typing import Any
+import zlib
 
 from docx import Document
+from docx.shared import Inches
 from openpyxl import Workbook
+from reportlab.graphics.charts.barcharts import VerticalBarChart
+from reportlab.graphics.charts.lineplots import LinePlot
+from reportlab.graphics.shapes import Drawing, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -29,6 +37,133 @@ def _ensure_pdf_chinese_font() -> str:
     except KeyError:
         pdfmetrics.registerFont(UnicodeCIDFont(font_name))
     return font_name
+
+
+def _render_minimal_chart_png(history: list[dict[str, Any]], width: int = 640, height: int = 220) -> bytes:
+    """使用纯标准库 (zlib/struct) 将真实仿真平均车速(绿线)与平均等待(橙线)渲染为内嵌 PNG 图像供 Word 报告插入。"""
+    bg = (19, 22, 27)
+    grid_c = (45, 55, 72)
+    spd_c = (16, 185, 129)
+    wait_c = (249, 115, 22)
+
+    buf = bytearray(bg * (width * height))
+
+    def set_px(px: int, py: int, col: tuple[int, int, int]) -> None:
+        if 0 <= px < width and 0 <= py < height:
+            idx = (py * width + px) * 3
+            buf[idx] = col[0]
+            buf[idx + 1] = col[1]
+            buf[idx + 2] = col[2]
+
+    def draw_line(x0: int, y0: int, x1: int, y1: int, col: tuple[int, int, int]) -> None:
+        steps = max(1, max(abs(x1 - x0), abs(y1 - y0)))
+        for s in range(steps + 1):
+            x = int(round(x0 + (x1 - x0) * s / steps))
+            y = int(round(y0 + (y1 - y0) * s / steps))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    set_px(x + dx, y + dy, col)
+
+    pad_l, pad_r, pad_t, pad_b = 28, 20, 18, 22
+    plot_w = width - pad_l - pad_r
+    plot_h = height - pad_t - pad_b
+
+    # 背景网格线
+    for gy in range(5):
+        yy = pad_t + int(plot_h * gy / 4)
+        for xx in range(pad_l, width - pad_r):
+            set_px(xx, yy, grid_c)
+
+    pts = history[-80:] if len(history) > 1 else (history * 2 if history else [{"avg_speed_kmh": 25.0, "avg_wait_sec": 8.0}] * 2)
+    max_val = max(
+        60.0,
+        max((float(p.get("avg_speed_kmh", 0.0)) for p in pts), default=40.0),
+        max((float(p.get("avg_wait_sec", 0.0)) for p in pts), default=20.0),
+    )
+
+    n = len(pts)
+    for i in range(n - 1):
+        x0 = pad_l + int(plot_w * i / max(1, n - 1))
+        x1 = pad_l + int(plot_w * (i + 1) / max(1, n - 1))
+
+        s0 = pad_t + plot_h - int((float(pts[i].get("avg_speed_kmh", 0.0)) / max_val) * plot_h)
+        s1 = pad_t + plot_h - int((float(pts[i + 1].get("avg_speed_kmh", 0.0)) / max_val) * plot_h)
+        draw_line(x0, s0, x1, s1, spd_c)
+
+        w0 = pad_t + plot_h - int((float(pts[i].get("avg_wait_sec", 0.0)) / max_val) * plot_h)
+        w1 = pad_t + plot_h - int((float(pts[i + 1].get("avg_wait_sec", 0.0)) / max_val) * plot_h)
+        draw_line(x0, w0, x1, w1, wait_c)
+
+    # 封装标准 RGB PNG 字节流
+    raw_rows = bytearray()
+    stride = width * 3
+    for y in range(height):
+        raw_rows.append(0)  # filter type 0
+        raw_rows.extend(buf[y * stride : (y + 1) * stride])
+
+    def png_chunk(tag: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", crc)
+
+    ihdr = struct.pack("!IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    compressed = zlib.compress(bytes(raw_rows), level=6)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", ihdr)
+        + png_chunk(b"IDAT", compressed)
+        + png_chunk(b"IEND", b"")
+    )
+
+
+def _build_pdf_timeseries_drawing(history: list[dict[str, Any]], cjk_font: str) -> Drawing:
+    d = Drawing(460, 155)
+    d.add(String(10, 140, "图 1：平均车速 (绿线 km/h) 与平均等待时间 (橙线 s) 实时演化曲线", fontName=cjk_font, fontSize=9.5, fillColor=colors.HexColor("#1e293b")))
+    pts = history[-50:] if len(history) >= 2 else (history * 2 if history else [{"sim_time": 0, "avg_speed_kmh": 0, "avg_wait_sec": 0}, {"sim_time": 1, "avg_speed_kmh": 0, "avg_wait_sec": 0}])
+
+    speed_line = [(float(p.get("sim_time", idx)), float(p.get("avg_speed_kmh", 0.0))) for idx, p in enumerate(pts)]
+    wait_line = [(float(p.get("sim_time", idx)), float(p.get("avg_wait_sec", 0.0))) for idx, p in enumerate(pts)]
+    if speed_line[0][0] == speed_line[-1][0]:
+        speed_line[-1] = (speed_line[0][0] + 1.0, speed_line[-1][1])
+        wait_line[-1] = (wait_line[0][0] + 1.0, wait_line[-1][1])
+
+    lp = LinePlot()
+    lp.x = 38
+    lp.y = 20
+    lp.width = 400
+    lp.height = 108
+    lp.data = [speed_line, wait_line]
+    lp.lines[0].strokeColor = colors.HexColor("#10b981")
+    lp.lines[0].strokeWidth = 1.8
+    lp.lines[1].strokeColor = colors.HexColor("#f97316")
+    lp.lines[1].strokeWidth = 1.8
+    lp.xValueAxis.labels.fontSize = 7.5
+    lp.yValueAxis.labels.fontSize = 7.5
+    lp.yValueAxis.valueMin = 0
+    d.add(lp)
+    return d
+
+
+def _build_pdf_comparison_drawing(comparisons: list[dict[str, Any]], cjk_font: str) -> Drawing:
+    d = Drawing(460, 155)
+    d.add(String(10, 140, "图 2：多信号控制算法同随机种子平均等待延误 (橙) 与完成行程数 (蓝) 对比", fontName=cjk_font, fontSize=9.5, fillColor=colors.HexColor("#1e293b")))
+
+    bc = VerticalBarChart()
+    bc.x = 38
+    bc.y = 24
+    bc.width = 400
+    bc.height = 104
+    bc.data = [
+        [float(c.get("avg_wait_sec", 0.0)) for c in comparisons],
+        [float(c.get("completed_trips", 0.0)) for c in comparisons],
+    ]
+    bc.categoryAxis.categoryNames = [str(c.get("algorithm", ""))[:10] for c in comparisons]
+    bc.categoryAxis.labels.fontSize = 7.5
+    bc.valueAxis.valueMin = 0
+    bc.valueAxis.labels.fontSize = 7.5
+    bc.bars[0].fillColor = colors.HexColor("#f97316")
+    bc.bars[1].fillColor = colors.HexColor("#2563eb")
+    d.add(bc)
+    return d
 
 
 def generate_auto_analysis_zh(summary: dict[str, Any], comparisons: list[dict[str, Any]]) -> str:
@@ -157,6 +292,7 @@ def export_word_bytes(
     context: dict[str, Any],
     summary: dict[str, Any],
     comparisons: list[dict[str, Any]],
+    history: list[dict[str, Any]] | None = None,
 ) -> bytes:
     doc = Document()
     doc.add_heading("TrafficFlow Pro 智慧城市交通仿真与控制实验报告", level=0)
@@ -166,16 +302,15 @@ def export_word_bytes(
     doc.add_paragraph(
         "本实验旨在通过微观车辆跟驰、换道与交叉口相位状态机仿真，定量评估城市道路网络在特定潮汐交通需求、天气条件与信号控制算法下的通行效率、排队延误与碳排放表现。"
     )
-    env_items = [
+    for it in [
         f"道路网络：{context.get('map_name')}（节点数：{context.get('node_count')}，有向路段数：{context.get('edge_count')}）",
         f"仿真引擎：{context.get('engine')} | 跟驰模型：{context.get('car_following')} | 路径规划：{context.get('routing_algo')}",
         f"当前信号控制算法：{context.get('algorithm_zh')} | 固定随机种子：{context.get('seed')}",
         f"气象与时段：{context.get('weather')} | 城市时间：{summary.get('clock')} | 需求倍率：{context.get('demand_scale')}x",
-    ]
-    for it in env_items:
+    ]:
         doc.add_paragraph(it, style="List Bullet")
 
-    doc.add_heading("二、核心交通工程运行指标", level=1)
+    doc.add_heading("二、核心交通工程运行指标与演化曲线", level=1)
     tbl = doc.add_table(rows=1, cols=3)
     hdr = tbl.rows[0].cells
     hdr[0].text = "统计指标"
@@ -196,6 +331,11 @@ def export_word_bytes(
         row_cells[0].text = name
         row_cells[1].text = val
         row_cells[2].text = unit
+
+    # 嵌入真实速度与等待演化 PNG 曲线插图
+    png_bytes = _render_minimal_chart_png(history or [summary])
+    doc.add_paragraph("实时平均车速（绿线）与平均等待延误（橙线）演化曲线：")
+    doc.add_picture(io.BytesIO(png_bytes), width=Inches(5.8))
 
     if comparisons:
         doc.add_heading("三、多信号控制算法同随机种子性能对比", level=1)
@@ -224,26 +364,27 @@ def export_pdf_bytes(
     context: dict[str, Any],
     summary: dict[str, Any],
     comparisons: list[dict[str, Any]],
+    history: list[dict[str, Any]] | None = None,
 ) -> bytes:
     cjk_font = _ensure_pdf_chinese_font()
     buf = io.BytesIO()
-    pdf = SimpleDocTemplate(buf, pagesize=A4, leftMargin=38, rightMargin=38, topMargin=40, bottomMargin=40)
+    pdf = SimpleDocTemplate(buf, pagesize=A4, leftMargin=38, rightMargin=38, topMargin=36, bottomMargin=36)
     styles = getSampleStyleSheet()
 
     title_style = ParagraphStyle(
-        "ZhTitle", parent=styles["Title"], fontName=cjk_font, fontSize=17, leading=24, textColor=colors.HexColor("#0f172a")
+        "ZhTitle", parent=styles["Title"], fontName=cjk_font, fontSize=16.5, leading=23, textColor=colors.HexColor("#0f172a")
     )
     h1_style = ParagraphStyle(
-        "ZhH1", parent=styles["Heading2"], fontName=cjk_font, fontSize=12.5, leading=18, spaceBefore=12, spaceAfter=6, textColor=colors.HexColor("#1d4ed8")
+        "ZhH1", parent=styles["Heading2"], fontName=cjk_font, fontSize=12, leading=17, spaceBefore=10, spaceAfter=5, textColor=colors.HexColor("#1d4ed8")
     )
     body_style = ParagraphStyle(
-        "ZhBody", parent=styles["Normal"], fontName=cjk_font, fontSize=9.8, leading=15, textColor=colors.HexColor("#1e293b")
+        "ZhBody", parent=styles["Normal"], fontName=cjk_font, fontSize=9.5, leading=14.5, textColor=colors.HexColor("#1e293b")
     )
 
     story: list[Any] = [
         Paragraph("TrafficFlow Pro 智慧城市交通仿真实验报告", title_style),
         Paragraph(f"生成日期：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | 随机种子：{context.get('seed')}", body_style),
-        Spacer(1, 10),
+        Spacer(1, 8),
         Paragraph("一、实验配置与道路网络概况", h1_style),
         Paragraph(
             f"路网名称：{context.get('map_name')}（节点 {context.get('node_count')} 个，有向路段 {context.get('edge_count')} 条）<br/>"
@@ -251,7 +392,7 @@ def export_pdf_bytes(
             f"信号控制策略：{context.get('algorithm_zh')} | 气象条件：{context.get('weather')} | 城市时刻：{summary.get('clock')}",
             body_style,
         ),
-        Paragraph("二、实测交通流运行指标汇总", h1_style),
+        Paragraph("二、实测交通流运行指标与动态曲线图", h1_style),
     ]
 
     table_data = [
@@ -267,7 +408,7 @@ def export_pdf_bytes(
         TableStyle(
             [
                 ("FONTNAME", (0, 0), (-1, -1), cjk_font),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("FONTSIZE", (0, 0), (-1, -1), 8.8),
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e293b")),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                 ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
@@ -277,9 +418,11 @@ def export_pdf_bytes(
         )
     )
     story.append(t)
+    story.append(Spacer(1, 6))
+    story.append(_build_pdf_timeseries_drawing(history or [summary], cjk_font))
 
     if comparisons:
-        story.append(Paragraph("三、多信号控制算法同种子对比实验", h1_style))
+        story.append(Paragraph("三、多信号控制算法同种子对比实验与柱状图", h1_style))
         cmp_rows = [["控制算法", "完成行程(辆)", "平均车速(km/h)", "平均等待(s)", "拥堵指数", "CO2(kg)"]]
         for c in comparisons:
             cmp_rows.append([
@@ -295,7 +438,7 @@ def export_pdf_bytes(
             TableStyle(
                 [
                     ("FONTNAME", (0, 0), (-1, -1), cjk_font),
-                    ("FONTSIZE", (0, 0), (-1, -1), 8.8),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8.6),
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f766e")),
                     ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                     ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
@@ -304,6 +447,8 @@ def export_pdf_bytes(
             )
         )
         story.append(ct)
+        story.append(Spacer(1, 6))
+        story.append(_build_pdf_comparison_drawing(comparisons, cjk_font))
 
     story.append(Paragraph("四、实验结论与工程诊断", h1_style))
     analysis_html = generate_auto_analysis_zh(summary, comparisons).replace("\n", "<br/>")

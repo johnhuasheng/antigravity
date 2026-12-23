@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
@@ -76,6 +77,15 @@ class SimulationRuntimeCoordinator:
 
         self.rl_manager = RLTrainingManager()
         self.rl_manager.set_model_ready_hook(self._on_rl_model_updated)
+        try:
+            if (self.rl_manager.list_saved_models()):
+                preferred = next(
+                    (m["name"] for m in self.rl_manager.list_saved_models() if "verified" in m["name"]),
+                    self.rl_manager.list_saved_models()[0]["name"],
+                )
+                self.rl_manager.load_saved_model(preferred)
+        except Exception:
+            pass
 
         self.ws_clients: set[WebSocket] = set()
         self.ws_ready_ts: dict[WebSocket, float] = {}
@@ -665,12 +675,87 @@ def save_signal_preset(req: SignalPresetReq) -> dict[str, Any]:
         return {"id": rec.id, "name": rec.name, "plan": req.plan.model_dump()}
 
 
+@app.get("/api/vehicles")
+def list_active_vehicles(limit: int = 16) -> dict[str, Any]:
+    """返回当前在途车辆精简列表（特种急救/公交/货运车辆优先排序，方便前端一键锁定追踪）。"""
+    eng = coordinator.engine
+    rows: list[dict[str, Any]] = []
+    if isinstance(eng, MicroTrafficEngine):
+        vehs = list(eng.vehicles.values())
+        vehs.sort(
+            key=lambda v: (
+                0 if v.spec.is_emergency else (1 if v.spec.kind in ("bus", "heavy_truck") else 2),
+                -v.wait_time,
+                v.id,
+            )
+        )
+        for v in vehs[: max(1, min(60, limit))]:
+            rows.append(
+                {
+                    "id": v.id,
+                    "kind": v.spec.kind,
+                    "label_zh": v.spec.label_zh,
+                    "is_emergency": v.spec.is_emergency,
+                    "speed_kmh": round(v.speed * 3.6, 1),
+                    "wait_time_sec": round(v.wait_time, 1),
+                    "edge_id": v.edge_id,
+                    "dest_node": v.dest_node,
+                }
+            )
+    else:
+        snap = eng.snapshot(include_entities=True)
+        for raw_v in snap.get("vehicles", [])[: max(1, min(60, limit))]:
+            k = str(raw_v.get("k", "sedan"))
+            spec = VEHICLE_SPECS.get(k, VEHICLE_SPECS["sedan"])
+            rows.append(
+                {
+                    "id": raw_v.get("id", ""),
+                    "kind": k,
+                    "label_zh": spec.label_zh,
+                    "is_emergency": spec.is_emergency,
+                    "speed_kmh": round(float(raw_v.get("v", 0.0)) * 3.6, 1),
+                    "wait_time_sec": 0.0,
+                    "edge_id": "",
+                    "dest_node": "",
+                }
+            )
+    return {"total_active": len(eng.vehicles) if isinstance(eng, MicroTrafficEngine) else len(rows), "vehicles": rows}
+
+
 @app.get("/api/vehicles/{vehicle_id}")
 def get_vehicle_info(vehicle_id: str) -> dict[str, Any]:
     detail = coordinator.engine.get_vehicle_detail(vehicle_id)
     if not detail:
         raise HTTPException(status_code=404, detail="该车辆已完成行程驶离路网或不存在")
     return detail
+
+
+@app.get("/api/replay")
+def get_simulation_replay_and_history() -> dict[str, Any]:
+    """返回内存录制的仿真时间轴关键帧序列以及 SQLite 持久化的历史实验与项目列表。"""
+    with get_session() as db:
+        experiments = [
+            serialize_experiment(e)
+            for e in db.query(ExperimentRecord).order_by(ExperimentRecord.id.desc()).limit(25).all()
+        ]
+        projects = [
+            {
+                "id": pr.id,
+                "name": pr.name,
+                "description": pr.description,
+                "map_id": pr.map_id,
+                "algorithm": pr.algorithm,
+                "is_autosave": bool(pr.is_autosave),
+                "updated_at": pr.updated_at.isoformat() if pr.updated_at else "",
+            }
+            for pr in db.query(ProjectRecord).order_by(ProjectRecord.updated_at.desc()).limit(20).all()
+        ]
+    replay_frames = list(getattr(coordinator.engine, "replay_frames", []))
+    return {
+        "replay_frames": replay_frames,
+        "experiments": experiments,
+        "projects": projects,
+    }
 
 
 @app.post("/api/maps/select")
@@ -1043,14 +1128,14 @@ def download_experiment_report(fmt: Literal["pdf", "docx", "xlsx", "csv", "json"
             headers={"Content-Disposition": f'attachment; filename="trafficflow_report_{ts_tag}.xlsx"'},
         )
     if fmt == "docx":
-        data = export_word_bytes(context, summary, coordinator.benchmark_comparisons)
+        data = export_word_bytes(context, summary, coordinator.benchmark_comparisons, history=history)
         return Response(
             content=data,
             media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             headers={"Content-Disposition": f'attachment; filename="trafficflow_report_{ts_tag}.docx"'},
         )
     if fmt == "pdf":
-        data = export_pdf_bytes(context, summary, coordinator.benchmark_comparisons)
+        data = export_pdf_bytes(context, summary, coordinator.benchmark_comparisons, history=history)
         return Response(
             content=data,
             media_type="application/pdf",
@@ -1124,6 +1209,31 @@ def _dispatch_ws_rpc(path: str, body: dict[str, Any]) -> Any:
     if path.startswith("/api/projects/load/"):
         pid = int(path.split("/api/projects/load/", 1)[1])
         return load_project_record(pid)
+    if path == "/api/bootstrap":
+        return get_bootstrap()
+    if path == "/api/rl/status":
+        return get_rl_training_status()
+    if path == "/api/vehicles" or path.startswith("/api/vehicles?"):
+        return list_active_vehicles(limit=int(body.get("limit", 16)))
+    if path.startswith("/api/vehicles/"):
+        vid = path.split("/api/vehicles/", 1)[1]
+        return get_vehicle_info(vid)
+    if path == "/api/replay":
+        return get_simulation_replay_and_history()
+    if path.startswith("/api/reports/export-rpc/"):
+        fmt_str = path.split("/api/reports/export-rpc/", 1)[1]
+        if fmt_str not in ("pdf", "docx", "xlsx", "csv", "json"):
+            raise ValueError(f"Unsupported report format: {fmt_str}")
+        resp = download_experiment_report(fmt_str)  # type: ignore[arg-type]
+        disp = resp.headers.get("Content-Disposition", "")
+        fname = f"trafficflow_report.{fmt_str}"
+        if 'filename="' in disp:
+            fname = disp.split('filename="', 1)[1].split('"', 1)[0]
+        return {
+            "filename": fname,
+            "mime": resp.media_type or "application/octet-stream",
+            "base64": base64.b64encode(bytes(resp.body)).decode("ascii"),
+        }
     raise ValueError(f"Unsupported RPC path: {path}")
 
 
