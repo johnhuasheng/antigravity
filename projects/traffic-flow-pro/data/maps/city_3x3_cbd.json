@@ -1,0 +1,2396 @@
+{
+  "id": "city_3x3_cbd",
+  "name": "星海湾 3×3 核心金融示范区",
+  "description": "3×3 信号控制干线路网，含穿城河流斜拉桥、高架快速路、下穿隧道与 18 类城市功能区。",
+  "grid_label": "3x3",
+  "bounds": [
+    -265.0,
+    265.0,
+    -275.0,
+    275.0
+  ],
+  "river_z": -55.0,
+  "nodes": [
+    {
+      "id": "N_0_0",
+      "name": "世纪大道×中央大道路口",
+      "x": -110.0,
+      "y": 0.0,
+      "z": -110.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_0_0",
+        "offset": 0.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_0_1",
+      "name": "世纪大道×星海北路路口",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -110.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_0_1",
+        "offset": 8.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_0_2",
+      "name": "世纪大道×锦绣路路口",
+      "x": 110.0,
+      "y": 0.0,
+      "z": -110.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_0_2",
+        "offset": 16.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_1_0",
+      "name": "金融中路×中央大道路口",
+      "x": -110.0,
+      "y": 0.0,
+      "z": 0.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_1_0",
+        "offset": 8.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_1_1",
+      "name": "金融中路×星海北路路口",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_1_1",
+        "offset": 16.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": true,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_1_2",
+      "name": "金融中路×锦绣路路口",
+      "x": 110.0,
+      "y": 0.0,
+      "z": 0.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_1_2",
+        "offset": 24.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_2_0",
+      "name": "科创新街×中央大道路口",
+      "x": -110.0,
+      "y": 0.0,
+      "z": 110.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_2_0",
+        "offset": 16.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_2_1",
+      "name": "科创新街×星海北路路口",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 110.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_2_1",
+        "offset": 24.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "N_2_2",
+      "name": "科创新街×锦绣路路口",
+      "x": 110.0,
+      "y": 0.0,
+      "z": 110.0,
+      "node_type": "cross",
+      "has_signal": true,
+      "signal_plan": {
+        "node_id": "N_2_2",
+        "offset": 32.0,
+        "mode": "auto",
+        "manual_target_phase": null,
+        "phase_sequence": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phases": [
+          {
+            "phase_id": 0,
+            "code": "EW_THROUGH",
+            "name_zh": "东西直行 + 南北过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_S",
+              "E_R",
+              "W_S",
+              "W_R"
+            ],
+            "ped_axes": [
+              "NS"
+            ]
+          },
+          {
+            "phase_id": 1,
+            "code": "EW_LEFT",
+            "name_zh": "东西左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "E_L",
+              "W_L",
+              "E_R",
+              "W_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 2,
+            "code": "NS_THROUGH",
+            "name_zh": "南北直行 + 东西过街",
+            "green": 20.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 8.0,
+            "max_green": 60.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_S",
+              "N_R",
+              "S_S",
+              "S_R"
+            ],
+            "ped_axes": [
+              "EW"
+            ]
+          },
+          {
+            "phase_id": 3,
+            "code": "NS_LEFT",
+            "name_zh": "南北左转保护",
+            "green": 10.0,
+            "yellow": 3.0,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 35.0,
+            "enabled": true,
+            "allowed_movements": [
+              "N_L",
+              "S_L",
+              "N_R",
+              "S_R"
+            ],
+            "ped_axes": []
+          },
+          {
+            "phase_id": 4,
+            "code": "PED_SCRAMBLE",
+            "name_zh": "行人全向专用通行",
+            "green": 10.0,
+            "yellow": 2.5,
+            "all_red": 1.5,
+            "min_green": 6.0,
+            "max_green": 25.0,
+            "enabled": false,
+            "allowed_movements": [],
+            "ped_axes": [
+              "NS",
+              "EW"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P_N_0",
+      "name": "北门户-1",
+      "x": -110.0,
+      "y": 0.0,
+      "z": -205.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_S_0",
+      "name": "南门户-1",
+      "x": -110.0,
+      "y": 0.0,
+      "z": 205.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_N_1",
+      "name": "北门户-2",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -205.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_S_1",
+      "name": "南门户-2",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 205.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_N_2",
+      "name": "北门户-3",
+      "x": 110.0,
+      "y": 0.0,
+      "z": -205.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_S_2",
+      "name": "南门户-3",
+      "x": 110.0,
+      "y": 0.0,
+      "z": 205.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_W_0",
+      "name": "西门户-1",
+      "x": -205.0,
+      "y": 0.0,
+      "z": -110.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_E_0",
+      "name": "东门户-1",
+      "x": 205.0,
+      "y": 0.0,
+      "z": -110.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_W_1",
+      "name": "西门户-2",
+      "x": -205.0,
+      "y": 0.0,
+      "z": 0.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_E_1",
+      "name": "东门户-2",
+      "x": 205.0,
+      "y": 0.0,
+      "z": 0.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_W_2",
+      "name": "西门户-3",
+      "x": -205.0,
+      "y": 0.0,
+      "z": 110.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "P_E_2",
+      "name": "东门户-3",
+      "x": 205.0,
+      "y": 0.0,
+      "z": 110.0,
+      "node_type": "spawn",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "EXP_NW",
+      "name": "北环高架西立交匝道",
+      "x": -205.0,
+      "y": 7.5,
+      "z": -156.0,
+      "node_type": "ramp",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "EXP_NE",
+      "name": "北环高架东立交匝道",
+      "x": 205.0,
+      "y": 7.5,
+      "z": -156.0,
+      "node_type": "ramp",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "TUN_SW",
+      "name": "南环快速隧道西口",
+      "x": -205.0,
+      "y": -4.8,
+      "z": 156.0,
+      "node_type": "ramp",
+      "has_signal": false,
+      "signal_plan": null
+    },
+    {
+      "id": "TUN_SE",
+      "name": "南环快速隧道东口",
+      "x": 205.0,
+      "y": -4.8,
+      "z": 156.0,
+      "node_type": "ramp",
+      "has_signal": false,
+      "signal_plan": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "E_P_W_0__N_0_0",
+      "name": "世纪大道",
+      "from_node": "P_W_0",
+      "to_node": "N_0_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_0__P_W_0",
+      "name": "世纪大道",
+      "from_node": "N_0_0",
+      "to_node": "P_W_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_2__P_E_0",
+      "name": "世纪大道",
+      "from_node": "N_0_2",
+      "to_node": "P_E_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_E_0__N_0_2",
+      "name": "世纪大道",
+      "from_node": "P_E_0",
+      "to_node": "N_0_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_0__N_0_1",
+      "name": "世纪大道",
+      "from_node": "N_0_0",
+      "to_node": "N_0_1",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_0_1__N_0_0",
+      "name": "世纪大道",
+      "from_node": "N_0_1",
+      "to_node": "N_0_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_0_1__N_0_2",
+      "name": "世纪大道",
+      "from_node": "N_0_1",
+      "to_node": "N_0_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_2__N_0_1",
+      "name": "世纪大道",
+      "from_node": "N_0_2",
+      "to_node": "N_0_1",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_W_1__N_1_0",
+      "name": "金融中路",
+      "from_node": "P_W_1",
+      "to_node": "N_1_0",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_1_0__P_W_1",
+      "name": "金融中路",
+      "from_node": "N_1_0",
+      "to_node": "P_W_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_1_2__P_E_1",
+      "name": "金融中路",
+      "from_node": "N_1_2",
+      "to_node": "P_E_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_E_1__N_1_2",
+      "name": "金融中路",
+      "from_node": "P_E_1",
+      "to_node": "N_1_2",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_0__N_1_1",
+      "name": "金融中路",
+      "from_node": "N_1_0",
+      "to_node": "N_1_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_1__N_1_0",
+      "name": "金融中路",
+      "from_node": "N_1_1",
+      "to_node": "N_1_0",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_1__N_1_2",
+      "name": "金融中路",
+      "from_node": "N_1_1",
+      "to_node": "N_1_2",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_1_2__N_1_1",
+      "name": "金融中路",
+      "from_node": "N_1_2",
+      "to_node": "N_1_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_P_W_2__N_2_0",
+      "name": "科创新街",
+      "from_node": "P_W_2",
+      "to_node": "N_2_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_0__P_W_2",
+      "name": "科创新街",
+      "from_node": "N_2_0",
+      "to_node": "P_W_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_2__P_E_2",
+      "name": "科创新街",
+      "from_node": "N_2_2",
+      "to_node": "P_E_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_E_2__N_2_2",
+      "name": "科创新街",
+      "from_node": "P_E_2",
+      "to_node": "N_2_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_0__N_2_1",
+      "name": "科创新街",
+      "from_node": "N_2_0",
+      "to_node": "N_2_1",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_2_1__N_2_0",
+      "name": "科创新街",
+      "from_node": "N_2_1",
+      "to_node": "N_2_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_2_1__N_2_2",
+      "name": "科创新街",
+      "from_node": "N_2_1",
+      "to_node": "N_2_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_2__N_2_1",
+      "name": "科创新街",
+      "from_node": "N_2_2",
+      "to_node": "N_2_1",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_N_0__N_0_0",
+      "name": "中央大道",
+      "from_node": "P_N_0",
+      "to_node": "N_0_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_0__P_N_0",
+      "name": "中央大道",
+      "from_node": "N_0_0",
+      "to_node": "P_N_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_0__P_S_0",
+      "name": "中央大道",
+      "from_node": "N_2_0",
+      "to_node": "P_S_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_S_0__N_2_0",
+      "name": "中央大道",
+      "from_node": "P_S_0",
+      "to_node": "N_2_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_0__N_1_0",
+      "name": "中央大道跨河大桥",
+      "from_node": "N_0_0",
+      "to_node": "N_1_0",
+      "lanes": 2,
+      "speed_limit": 15.3,
+      "road_type": "bridge",
+      "one_way": true,
+      "elevation": 1.8,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_0__N_0_0",
+      "name": "中央大道跨河大桥",
+      "from_node": "N_1_0",
+      "to_node": "N_0_0",
+      "lanes": 2,
+      "speed_limit": 15.3,
+      "road_type": "bridge",
+      "one_way": true,
+      "elevation": 1.8,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_0__N_2_0",
+      "name": "中央大道",
+      "from_node": "N_1_0",
+      "to_node": "N_2_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_0__N_1_0",
+      "name": "中央大道",
+      "from_node": "N_2_0",
+      "to_node": "N_1_0",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_N_1__N_0_1",
+      "name": "星海北路",
+      "from_node": "P_N_1",
+      "to_node": "N_0_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_1__P_N_1",
+      "name": "星海北路",
+      "from_node": "N_0_1",
+      "to_node": "P_N_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_1__P_S_1",
+      "name": "星海北路",
+      "from_node": "N_2_1",
+      "to_node": "P_S_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_S_1__N_2_1",
+      "name": "星海北路",
+      "from_node": "P_S_1",
+      "to_node": "N_2_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_1__N_1_1",
+      "name": "星海北路跨河大桥",
+      "from_node": "N_0_1",
+      "to_node": "N_1_1",
+      "lanes": 3,
+      "speed_limit": 15.3,
+      "road_type": "bridge",
+      "one_way": true,
+      "elevation": 1.8,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_1__N_0_1",
+      "name": "星海北路跨河大桥",
+      "from_node": "N_1_1",
+      "to_node": "N_0_1",
+      "lanes": 3,
+      "speed_limit": 15.3,
+      "road_type": "bridge",
+      "one_way": true,
+      "elevation": 1.8,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_1__N_2_1",
+      "name": "星海北路",
+      "from_node": "N_1_1",
+      "to_node": "N_2_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_N_2_1__N_1_1",
+      "name": "星海北路",
+      "from_node": "N_2_1",
+      "to_node": "N_1_1",
+      "lanes": 3,
+      "speed_limit": 16.7,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": true
+    },
+    {
+      "id": "E_P_N_2__N_0_2",
+      "name": "锦绣路",
+      "from_node": "P_N_2",
+      "to_node": "N_0_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_2__P_N_2",
+      "name": "锦绣路",
+      "from_node": "N_0_2",
+      "to_node": "P_N_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_2__P_S_2",
+      "name": "锦绣路",
+      "from_node": "N_2_2",
+      "to_node": "P_S_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_S_2__N_2_2",
+      "name": "锦绣路",
+      "from_node": "P_S_2",
+      "to_node": "N_2_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_0_2__N_1_2",
+      "name": "锦绣路跨河大桥",
+      "from_node": "N_0_2",
+      "to_node": "N_1_2",
+      "lanes": 2,
+      "speed_limit": 15.3,
+      "road_type": "bridge",
+      "one_way": true,
+      "elevation": 1.8,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_2__N_0_2",
+      "name": "锦绣路跨河大桥",
+      "from_node": "N_1_2",
+      "to_node": "N_0_2",
+      "lanes": 2,
+      "speed_limit": 15.3,
+      "road_type": "bridge",
+      "one_way": true,
+      "elevation": 1.8,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_1_2__N_2_2",
+      "name": "锦绣路",
+      "from_node": "N_1_2",
+      "to_node": "N_2_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_N_2_2__N_1_2",
+      "name": "锦绣路",
+      "from_node": "N_2_2",
+      "to_node": "N_1_2",
+      "lanes": 2,
+      "speed_limit": 13.9,
+      "road_type": "arterial",
+      "one_way": true,
+      "elevation": 0.0,
+      "control_points": [],
+      "has_sidewalk": true,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_EXP_NW__EXP_NE",
+      "name": "北环高架快速路",
+      "from_node": "EXP_NW",
+      "to_node": "EXP_NE",
+      "lanes": 2,
+      "speed_limit": 22.2,
+      "road_type": "elevated",
+      "one_way": true,
+      "elevation": 7.5,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_EXP_NE__EXP_NW",
+      "name": "北环高架快速路",
+      "from_node": "EXP_NE",
+      "to_node": "EXP_NW",
+      "lanes": 2,
+      "speed_limit": 22.2,
+      "road_type": "elevated",
+      "one_way": true,
+      "elevation": 7.5,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_W_0__EXP_NW",
+      "name": "高架西引桥匝道",
+      "from_node": "P_W_0",
+      "to_node": "EXP_NW",
+      "lanes": 1,
+      "speed_limit": 15.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": 3.8,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_EXP_NW__P_W_0",
+      "name": "高架西引桥匝道",
+      "from_node": "EXP_NW",
+      "to_node": "P_W_0",
+      "lanes": 1,
+      "speed_limit": 15.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": 3.8,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_EXP_NE__P_E_0",
+      "name": "高架东引桥匝道",
+      "from_node": "EXP_NE",
+      "to_node": "P_E_0",
+      "lanes": 1,
+      "speed_limit": 15.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": 3.8,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_E_0__EXP_NE",
+      "name": "高架东引桥匝道",
+      "from_node": "P_E_0",
+      "to_node": "EXP_NE",
+      "lanes": 1,
+      "speed_limit": 15.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": 3.8,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_TUN_SW__TUN_SE",
+      "name": "南环下穿快速隧道",
+      "from_node": "TUN_SW",
+      "to_node": "TUN_SE",
+      "lanes": 2,
+      "speed_limit": 19.4,
+      "road_type": "tunnel",
+      "one_way": true,
+      "elevation": -4.8,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_TUN_SE__TUN_SW",
+      "name": "南环下穿快速隧道",
+      "from_node": "TUN_SE",
+      "to_node": "TUN_SW",
+      "lanes": 2,
+      "speed_limit": 19.4,
+      "road_type": "tunnel",
+      "one_way": true,
+      "elevation": -4.8,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": true,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_W_2__TUN_SW",
+      "name": "隧道西引道",
+      "from_node": "P_W_2",
+      "to_node": "TUN_SW",
+      "lanes": 1,
+      "speed_limit": 14.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": -2.2,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_TUN_SW__P_W_2",
+      "name": "隧道西引道",
+      "from_node": "TUN_SW",
+      "to_node": "P_W_2",
+      "lanes": 1,
+      "speed_limit": 14.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": -2.2,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_TUN_SE__P_E_2",
+      "name": "隧道东引道",
+      "from_node": "TUN_SE",
+      "to_node": "P_E_2",
+      "lanes": 1,
+      "speed_limit": 14.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": -2.2,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    },
+    {
+      "id": "E_P_E_2__TUN_SE",
+      "name": "隧道东引道",
+      "from_node": "P_E_2",
+      "to_node": "TUN_SE",
+      "lanes": 1,
+      "speed_limit": 14.0,
+      "road_type": "expressway",
+      "one_way": true,
+      "elevation": -2.2,
+      "control_points": [],
+      "has_sidewalk": false,
+      "has_median": false,
+      "has_bus_stop": false
+    }
+  ],
+  "zones": [
+    {
+      "id": "Z_01",
+      "zone_type": "cbd",
+      "name": "星海国际金融中心 CBD",
+      "x": -55.0,
+      "z": -31.0,
+      "width": 76.0,
+      "depth": 46.2,
+      "rotation": 0.0,
+      "height_scale": 1.25,
+      "seed": 101,
+      "nearest_node_id": "N_0_0"
+    },
+    {
+      "id": "Z_02",
+      "zone_type": "office_tower",
+      "name": "云谷科创总部大厦",
+      "x": 55.0,
+      "z": -31.0,
+      "width": 76.0,
+      "depth": 46.2,
+      "rotation": 0.0,
+      "height_scale": 1.25,
+      "seed": 118,
+      "nearest_node_id": "N_0_1"
+    },
+    {
+      "id": "Z_03",
+      "zone_type": "mall",
+      "name": "万象天街购物中心",
+      "x": -55.0,
+      "z": 55.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 135,
+      "nearest_node_id": "N_1_0"
+    },
+    {
+      "id": "Z_04",
+      "zone_type": "park",
+      "name": "翡翠滨河中央公园",
+      "x": 55.0,
+      "z": 55.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 152,
+      "nearest_node_id": "N_1_1"
+    },
+    {
+      "id": "Z_05",
+      "zone_type": "residential",
+      "name": "锦绣花园高尚社区",
+      "x": -165.0,
+      "z": -31.0,
+      "width": 76.0,
+      "depth": 46.2,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 169,
+      "nearest_node_id": "N_0_0"
+    },
+    {
+      "id": "Z_06",
+      "zone_type": "hospital",
+      "name": "市立第一三甲医院",
+      "x": 165.0,
+      "z": -31.0,
+      "width": 76.0,
+      "depth": 46.2,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 186,
+      "nearest_node_id": "N_0_2"
+    },
+    {
+      "id": "Z_07",
+      "zone_type": "university",
+      "name": "星海理工大学校区",
+      "x": -55.0,
+      "z": -165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 203,
+      "nearest_node_id": "N_0_0"
+    },
+    {
+      "id": "Z_08",
+      "zone_type": "school",
+      "name": "实验附属中小学",
+      "x": 55.0,
+      "z": -165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 220,
+      "nearest_node_id": "N_0_1"
+    },
+    {
+      "id": "Z_09",
+      "zone_type": "industrial",
+      "name": "智能制造工业园区",
+      "x": -165.0,
+      "z": 55.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 237,
+      "nearest_node_id": "N_1_0"
+    },
+    {
+      "id": "Z_10",
+      "zone_type": "train_station",
+      "name": "星海综合高铁枢纽站",
+      "x": 165.0,
+      "z": 55.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 254,
+      "nearest_node_id": "N_1_2"
+    },
+    {
+      "id": "Z_11",
+      "zone_type": "bus_hub",
+      "name": "中心城际公交总站",
+      "x": -55.0,
+      "z": 165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 271,
+      "nearest_node_id": "N_2_0"
+    },
+    {
+      "id": "Z_12",
+      "zone_type": "fire_station",
+      "name": "特勤消防救援站",
+      "x": 55.0,
+      "z": 165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 288,
+      "nearest_node_id": "N_2_1"
+    },
+    {
+      "id": "Z_13",
+      "zone_type": "parking",
+      "name": "智慧立体生态停车场",
+      "x": -165.0,
+      "z": -165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 305,
+      "nearest_node_id": "N_0_0"
+    },
+    {
+      "id": "Z_14",
+      "zone_type": "residential",
+      "name": "翠湖湾宜居住宅区",
+      "x": 165.0,
+      "z": -165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 322,
+      "nearest_node_id": "N_0_2"
+    },
+    {
+      "id": "Z_15",
+      "zone_type": "industrial",
+      "name": "高端智造工业园区",
+      "x": -165.0,
+      "z": 165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 339,
+      "nearest_node_id": "N_2_0"
+    },
+    {
+      "id": "Z_16",
+      "zone_type": "train_station",
+      "name": "星海综合高铁枢纽站",
+      "x": 165.0,
+      "z": 165.0,
+      "width": 76.0,
+      "depth": 76.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 356,
+      "nearest_node_id": "N_2_2"
+    },
+    {
+      "id": "Z_RIVER",
+      "zone_type": "river",
+      "name": "星海生态景观河",
+      "x": 0.0,
+      "z": -55.0,
+      "width": 530.0,
+      "depth": 24.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 1,
+      "nearest_node_id": "N_0_0"
+    },
+    {
+      "id": "Z_BRIDGE",
+      "zone_type": "bridge",
+      "name": "中央大道跨河斜拉大桥",
+      "x": 0.0,
+      "z": -55.0,
+      "width": 24.0,
+      "depth": 36.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 1,
+      "nearest_node_id": "N_0_1"
+    },
+    {
+      "id": "Z_EXPRESSWAY",
+      "zone_type": "expressway",
+      "name": "城市外环快速走廊",
+      "x": 0.0,
+      "z": -156.0,
+      "width": 450.5,
+      "depth": 16.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 1,
+      "nearest_node_id": "N_0_0"
+    },
+    {
+      "id": "Z_ELEVATED",
+      "zone_type": "elevated",
+      "name": "北环高架景观大道",
+      "x": 0.0,
+      "z": -156.0,
+      "width": 397.5,
+      "depth": 16.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 1,
+      "nearest_node_id": "N_0_0"
+    },
+    {
+      "id": "Z_TUNNEL",
+      "zone_type": "tunnel",
+      "name": "南环下穿城市隧道",
+      "x": 0.0,
+      "z": 156.0,
+      "width": 397.5,
+      "depth": 16.0,
+      "rotation": 0.0,
+      "height_scale": 1.0,
+      "seed": 1,
+      "nearest_node_id": "N_2_0"
+    }
+  ]
+}

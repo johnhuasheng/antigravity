@@ -1,0 +1,14 @@
+# TrafficFlow Pro 子项目运行期生成物忽略规则
+backend/.venv/
+backend/.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+desktop/node_modules/
+desktop/dist/
+data/*.db
+data/*.db-journal
+data/.run/
+data/models/*.zip
+data/models/*.meta.json
+data/maps/custom_*.json
+data/maps/osm_*.json

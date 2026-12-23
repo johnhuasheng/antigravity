@@ -1,0 +1,46 @@
+{
+  "name": "trafficflow-pro-desktop",
+  "productName": "TrafficFlow Pro",
+  "version": "1.0.0",
+  "description": "TrafficFlow Pro 智慧城市交通仿真与智能调度系统 (Electron Windows 11 桌面客户端)",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:frontend": "cd ../frontend && npm run build",
+    "pack:win": "npm run build:frontend && electron-builder --win portable nsis",
+    "pack:dir": "npm run build:frontend && electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.trafficflowpro.simulator",
+    "productName": "TrafficFlow Pro",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/dist",
+        "to": "frontend_dist"
+      },
+      {
+        "from": "../backend/app",
+        "to": "backend/app"
+      },
+      {
+        "from": "../data",
+        "to": "data"
+      }
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    }
+  }
+}

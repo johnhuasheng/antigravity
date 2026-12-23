@@ -12,4 +12,4 @@
 
 | 项目目录 | 简介 | 技术栈 | 状态 | 创建日期 |
 | :--- | :--- | :--- | :--- | :--- |
-| _暂无项目_ | _通过告诉 Antigravity「帮我新建一个 XX 项目」即可自动初始化并登记_ | - | - | - |
+| [`traffic-flow-pro/`](./traffic-flow-pro/) | **TrafficFlow Pro** — 3D 智慧城市交通仿真、八大智能信号调度、道路规划编辑器与强化学习实验平台 | React + Three.js + FastAPI + SUMO + PyTorch/SB3 + Electron | 已完成 v1.0 | 2026-12-22 |

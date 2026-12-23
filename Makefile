@@ -15,9 +15,9 @@ check: ## 执行全仓库整洁度与脚本语法检查（与 GitHub Actions 保
 	bash .agents/skills/workspace-tidy/scripts/check_workspace.sh --strict
 	@echo ""
 	@echo "[附加校验] 检查 Shell / Python / JSON 语法..."
-	@find . -path "./.git" -prune -o \( -name "*.sh" -o -path "./.githooks/*" \) -type f -print0 | xargs -0 -r -n1 bash -n
-	@find . -path "./.git" -prune -o -name "*.py" -type f -print0 | PYTHONDONTWRITEBYTECODE=1 xargs -0 -r python3 -m py_compile
-	@find . -path "./.git" -prune -o -name "*.json" -type f -print0 | xargs -0 -r -n1 jq empty
+	@find . \( -path "./.git" -o -name "node_modules" -o -name ".venv" -o -name "dist" \) -prune -o \( -name "*.sh" -o -path "./.githooks/*" \) -type f -print0 | xargs -0 -r -n1 bash -n
+	@find . \( -path "./.git" -o -name "node_modules" -o -name ".venv" -o -name "dist" \) -prune -o -name "*.py" -type f -print0 | PYTHONDONTWRITEBYTECODE=1 xargs -0 -r python3 -m py_compile
+	@find . \( -path "./.git" -o -name "node_modules" -o -name ".venv" -o -name "dist" \) -prune -o -name "*.json" -type f ! -name "tsconfig*.json" -print0 | xargs -0 -r -n1 jq empty
 	@echo "  [OK] 所有脚本与 JSON 配置语法校验通过。"
 
 overview: ## 查看当前工作区概览

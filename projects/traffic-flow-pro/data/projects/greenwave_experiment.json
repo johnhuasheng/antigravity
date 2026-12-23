@@ -1,0 +1,12 @@
+{
+  "name": "世纪大道干线绿波与自适应对比示范项目",
+  "description": "预置 3×3 核心金融示范城早高峰场景，用于快速体验干线绿波协调与多算法实验报告导出。",
+  "map_id": "city_3x3_cbd",
+  "algorithm": "green_wave",
+  "car_following": "IDM",
+  "routing_algo": "astar",
+  "weather": "sunny",
+  "time_of_day": 8.3,
+  "demand_scale": 1.15,
+  "seed": 42
+}
