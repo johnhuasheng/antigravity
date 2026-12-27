@@ -1,3 +1,23 @@
+# Antigravity 交通仿真工作区
+
+以 TrafficFlow Pro 为主项目，结合三维路网编辑、智能信号配时和多算法对照实验，提供开发模板与自动检查脚本。
+
+[手机与电脑浏览](https://johnhuasheng.github.io/project-gallery/antigravity/) · [作品目录](https://johnhuasheng.github.io/project-gallery/)
+
+## 从这里开始
+
+- [交通仿真](https://github.com/johnhuasheng/antigravity/blob/main/projects/traffic-flow-pro/README.md)
+- [使用手册](https://github.com/johnhuasheng/antigravity/blob/main/projects/traffic-flow-pro/docs/USER_MANUAL.md)
+- [开发模板](https://github.com/johnhuasheng/antigravity/tree/main/templates)
+
+手机可阅读说明并查看项目资料。完整功能需要在电脑上安装依赖或连接相应设备。
+
+[MIT 许可](./LICENSE) · MIT 仅适用于 johnhuasheng 有权许可的原创程序代码。第三方代码、教程与示例、课程文档、数据、模型、硬件设计、字体和影音图片均保留各自权利及原许可。
+
+---
+
+## 原项目文档
+
 # Antigravity 个人全能工作区 (`johnhuasheng/antigravity`)
 
 这是我的日常 **Antigravity 综合工作台仓库**，集中管理应用开发项目、自动化脚本、技术调研笔记、数据样本与原型实验沙盒，并通过 `AGENTS.md`、`.agents/`、`.githooks/` 与 `.github/` 构建了一套带代码级安全护栏的 AI 协作体系。
